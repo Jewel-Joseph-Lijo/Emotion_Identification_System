@@ -38,7 +38,7 @@ EmotionLens/
 ├── templates/
 │   └── index.html
 ├── training/
-│   └── *.ipynb
+│   └── Emotion_Identification.ipynb
 ├── requirements.txt
 └── README.md
 ```
