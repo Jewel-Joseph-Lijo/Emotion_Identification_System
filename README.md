@@ -1,107 +1,104 @@
-# Human Emotion Detection from Text
+# EmotionLens — AI Emotion Identification Web App
 
-A personal machine learning project that detects **human emotions from text** using Natural Language Processing (NLP). The system classifies user-entered sentences into one of six emotions and provides predictions through a simple **Tkinter-based desktop interface**.
-
----
-
-## 📌 Project Overview
-
-Human emotions are often expressed through written text such as messages, comments, or short statements. This project focuses on identifying the **underlying emotion** in a given sentence using machine learning techniques.
-
-The model is trained on a labeled text dataset and predicts one of the following emotions:
-
-* **Joy**
-* **Sad**
-* **Fear**
-* **Anger**
-* **Surprise**
-* **Love**
+**EmotionLens** is a modern, responsive **Flask** web application that identifies human emotions from user-provided text using a pre-trained Machine Learning pipeline (**TF-IDF Vectorizer**, **Ridge Classifier**, and **Label Encoder**).
 
 ---
 
-## How to Run the Project
+## Live Demo
 
-1. Make sure you have **Python 3.14** installed.
-2. Install required libraries.
-3. Run the Emotion_Identification.py file.
-
----
-
-## 🧠 Machine Learning Approach
-
-### Text Preprocessing
-
-* Converting text to lowercase
-* Removing English stop words
-* Converting text into numerical features using **TF-IDF Vectorization**
-* Using unigrams and bigrams to capture contextual meaning
-
-### Algorithm Used
-
-* **Logistic Regression**
-
-Logistic Regression was selected due to its strong performance on high-dimensional sparse text data and its ability to learn meaningful feature weights.
+> **Live Demo:** `[Coming Soon — Add your deployed URL here]`  
+> *(Example: `https://emotionlens.onrender.com`)*
 
 ---
 
-## 📊 Model Performance
+## Features
 
-* **Accuracy:** ~91%
-
-Some overlap between emotions such as **Joy, Love, and Surprise** is expected due to the natural ambiguity of human language.
-
----
-
-## 🖥️ User Interface
-
-The project includes a **Tkinter-based graphical user interface (GUI)** with:
-
-* A text input box for entering a sentence
-* A button to trigger emotion prediction
-* An output field displaying the predicted emotion
-
-This interface makes the system easy to test and demonstrate.
+- **Real-Time Emotion Prediction:** Classifies any sentence or paragraph into one of six core emotions:
+  - **Joy** — Happiness, excitement, and positivity
+  - **Sad** — Sadness, disappointment, and sorrow
+  - **Anger** — Frustration, irritation, and dissatisfaction
+  - **Fear** — Worry, nervousness, and uncertainty
+  - **Love** — Affection, care, and emotional attachment
+  - **Surprise** — Unexpected events and astonishment
+- **Dark Cybersecurity Glassmorphism UI:** Built with **Bootstrap 5**, **Bootstrap Icons**, **Plus Jakarta Sans**, translucent glass cards, ambient radial glow orbs, and responsive mobile-first design.
+- **Interactive Input Controls:** Live character counter, `Clear Text` button, loading spinner during submission, input preservation after prediction, and empty/whitespace validation alerts.
+- **Pre-Trained ML Pipeline:** Loads `models/emotion_model.pkl`, `models/tfidf_vectorizer.pkl`, and `models/label_encoder.pkl` once at startup via `joblib`.
 
 ---
 
-## 🛠️ Technologies Used
+## Project Structure
 
-* **Python**
-* **Tkinter** (GUI)
-* **Pandas** (data handling)
-* **Scikit-learn** (machine learning & NLP)
-* **TF-IDF Vectorizer**
-
----
-
-## 📜 Dataset Information
-
-* **Dataset Name: Sentiment and Emotion Analysis Dataset** Emotion Detection from Text
-* Dataset sourced from **Kaggle**
-* Contains labeled text samples across six emotion categories (Joy, Sad, Fear, Anger, Surprise, Love)
-* Licensed under the **Apache License 2.0**
-* The dataset is permitted for use, modification, and redistribution with attribution
-
----
-
-## ⚠️ Limitations
-
-* Emotion detection from text is inherently ambiguous
-* Some emotions share similar vocabulary, leading to occasional overlap
-* Context beyond text (tone, facial expression, intent) is not available
+```text
+EmotionLens/
+├── app.py
+├── models/
+│   ├── emotion_model.pkl
+│   ├── label_encoder.pkl
+│   └── tfidf_vectorizer.pkl
+├── templates/
+│   └── index.html
+├── training/
+│   └── *.ipynb
+├── requirements.txt
+└── README.md
+```
 
 ---
 
-## 🚀 Future Enhancements
+## Tech Stack
 
-* Display prediction confidence scores
-* Show top two predicted emotions
-* Improve GUI design and usability
-* Deploy the model as a web-based application
-* Explore advanced NLP models for improved semantic understanding
+- **Backend:** Python, Flask
+- **NLP & Machine Learning:** Natural Language Processing (NLP), Scikit-learn (TF-IDF Vectorizer, Ridge Classifier, Label Encoder), Joblib, Jupyter Notebook (`.ipynb`)
+- **Frontend:** HTML5, Bootstrap 5, Bootstrap Icons, JavaScript, Custom CSS (Glassmorphism)
 
 ---
 
-## 📌 Conclusion
+## Getting Started (Run Locally)
 
-This project demonstrates how machine learning and natural language processing can be used to detect emotions from text with high accuracy. The combination of TF-IDF and Logistic Regression provides an efficient and reliable solution, making this a strong personal project and a foundation for future enhancements.
+1. **Clone the repository**
+   ```bash
+   git clone <your-repo-url>
+   cd "Emotion Identification System"
+   ```
+
+2. **Install dependencies**
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+3. **Run the Flask application**
+   ```bash
+   python app.py
+   ```
+
+4. **Open in your browser**
+   ```text
+   http://127.0.0.1:5000
+   ```
+
+---
+
+## NLP & Machine Learning Pipeline
+
+EmotionLens uses **Natural Language Processing (NLP)** to analyze unstructured text and classify emotional intent:
+
+- **Feature Extraction (TF-IDF):** Converts raw user text into weighted numerical n-gram features using the pre-fitted `tfidf_vectorizer.pkl`, capturing both word importance and contextual patterns.
+- **Emotion Classification (Ridge Classifier):** Evaluates the sparse TF-IDF feature vector with `emotion_model.pkl` to predict the encoded emotion category.
+- **Label Decoding:** Maps the predicted class index back to one of the six emotion labels (`Joy`, `Sad`, `Anger`, `Fear`, `Love`, `Surprise`) via `label_encoder.pkl`.
+- **Training Notebook (`training/`):** The `training/` directory contains the Jupyter Notebook (`.ipynb`) used for dataset preprocessing, NLP feature engineering, model training, and saving the trained artifacts to `models/`.
+
+---
+
+## How Prediction Works
+
+1. User enters a sentence or paragraph in the web interface.
+2. Flask validates the input (rejecting empty or whitespace-only submissions).
+3. `tfidf_vectorizer.transform(...)` converts the text into TF-IDF features.
+4. `emotion_model.predict(...)` predicts the encoded emotion class.
+5. `label_encoder.inverse_transform(...)` decodes the emotion label and displays the matching result card on the same page.
+
+---
+
+## License
+
+This project is open-source and available for educational and personal use only.

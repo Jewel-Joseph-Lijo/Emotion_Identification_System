@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EmotionLens — AI Emotion Identification</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #070b14;
+            --bg-secondary: #0d1322;
+            --card-bg: rgba(15, 23, 42, 0.72);
+            --card-hover-bg: rgba(22, 33, 58, 0.85);
+            --input-bg: rgba(11, 17, 32, 0.85);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --accent-violet: #8b5cf6;
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --primary-gradient: linear-gradient(135deg, #8b5cf6 0%, #3b82f6 50%, #06b6d4 100%);
+            --danger-gradient: linear-gradient(135deg, #ef4444 0%, #f97316 100%);
+            --success-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            --text-main: #f8fafc;
+            --text-muted-custom: #94a3b8;
+            --text-dim: #64748b;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-main);
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .ambient-orb {
+            position: fixed;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 0;
+            filter: blur(80px);
+        }
+
+        .ambient-orb-violet {
+            top: -140px;
+            right: -120px;
+            width: 480px;
+            height: 480px;
+            background: radial-gradient(circle, rgba(139, 92, 246, 0.22) 0%, rgba(139, 92, 246, 0) 70%);
+        }
+
+        .ambient-orb-cyan {
+            bottom: -160px;
+            left: -120px;
+            width: 520px;
+            height: 520px;
+            background: radial-gradient(circle, rgba(6, 182, 212, 0.18) 0%, rgba(6, 182, 212, 0) 70%);
+        }
+
+        .page-layer {
+            position: relative;
+            z-index: 1;
+        }
+
+        .navbar-glass {
+            background-color: rgba(7, 11, 20, 0.82);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .brand-badge {
+            background: var(--primary-gradient);
+            box-shadow: 0 0 20px rgba(139, 92, 246, 0.35);
+        }
+
+        .nav-link-custom {
+            color: var(--text-muted-custom);
+            transition: color 0.2s ease;
+        }
+
+        .nav-link-custom:hover,
+        .nav-link-custom:focus {
+            color: var(--text-main);
+        }
+
+        .section-secondary {
+            background-color: var(--bg-secondary);
+            border-top: 1px solid var(--border-subtle);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .gradient-text {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .text-muted-custom {
+            color: var(--text-muted-custom);
+        }
+
+        .text-dim-custom {
+            color: var(--text-dim);
+        }
+
+        .glass-card {
+            background-color: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border-subtle);
+            border-radius: 1.25rem;
+            box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.5), 0 0 20px rgba(99, 102, 241, 0.08);
+            transition: background-color 0.25s ease, transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .glass-card-interactive:hover {
+            background-color: var(--card-hover-bg);
+            border-color: rgba(139, 92, 246, 0.35);
+            transform: translateY(-2px);
+            box-shadow: 0 14px 36px -5px rgba(0, 0, 0, 0.6), 0 0 28px rgba(139, 92, 246, 0.16);
+        }
+
+        .glass-subpanel {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-subtle);
+            border-radius: 0.9rem;
+        }
+
+        .pill-accent {
+            background: rgba(139, 92, 246, 0.12);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            color: #c4b5fd;
+        }
+
+        .badge-safe {
+            background: var(--success-gradient);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            box-shadow: 0 0 35px rgba(16, 185, 129, 0.25);
+            color: #ffffff;
+        }
+
+        .alert-danger-glass {
+            background: rgba(239, 68, 68, 0.12);
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            box-shadow: 0 0 35px rgba(239, 68, 68, 0.25);
+            color: #fecaca;
+            border-radius: 0.9rem;
+        }
+
+        .alert-danger-icon {
+            background: var(--danger-gradient);
+            color: #ffffff;
+        }
+
+        .btn-primary-gradient {
+            background: var(--primary-gradient);
+            border: none;
+            color: #ffffff;
+            box-shadow: 0 8px 24px -4px rgba(99, 102, 241, 0.45);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+
+        .btn-primary-gradient:hover,
+        .btn-primary-gradient:focus {
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 30px -4px rgba(139, 92, 246, 0.6);
+        }
+
+        .btn-primary-gradient:disabled {
+            opacity: 0.75;
+            transform: none;
+        }
+
+        .btn-secondary-glass {
+            background-color: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .btn-secondary-glass:hover,
+        .btn-secondary-glass:focus {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+        }
+
+        .form-control-glass {
+            background-color: var(--input-bg);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            border-radius: 1rem;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        .form-control-glass::placeholder {
+            color: var(--text-dim);
+        }
+
+        .form-control-glass:focus {
+            background-color: var(--input-bg);
+            color: var(--text-main);
+            border-color: var(--accent-violet);
+            box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.2);
+        }
+
+        .footer-surface {
+            background-color: var(--bg-primary);
+            border-top: 1px solid var(--border-subtle);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Radial Glow Orbs -->
+    <div class="ambient-orb ambient-orb-violet" aria-hidden="true"></div>
+    <div class="ambient-orb ambient-orb-cyan" aria-hidden="true"></div>
+
+    <div class="page-layer">
+        <!-- Navigation Bar -->
+        <nav class="navbar navbar-expand-lg navbar-glass sticky-top py-3">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2 fw-bold fs-4 text-white" href="#home">
+                    <span class="d-inline-flex align-items-center justify-content-center brand-badge text-white rounded-3 p-2">
+                        <i class="bi bi-emoji-smile-fill fs-5"></i>
+                    </span>
+                    <span>EmotionLens</span>
+                </a>
+                <button class="navbar-toggler border border-light border-opacity-10 shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3 mt-3 mt-lg-0">
+                        <li class="nav-item">
+                            <a class="nav-link fw-medium nav-link-custom" href="#home">Home</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-medium nav-link-custom" href="#emotions">Emotions</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link fw-medium nav-link-custom" href="#about">About</a>
+                        </li>
+                        <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
+                            <a class="btn btn-primary-gradient rounded-pill px-4 fw-semibold" href="#analyzer">
+                                <i class="bi bi-magic me-1"></i> Analyze Text
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <section id="home" class="py-5 section-secondary border-top-0">
+            <div class="container py-lg-5">
+                <div class="row align-items-center g-5">
+                    <div class="col-lg-7">
+                        <span class="badge rounded-pill pill-accent px-3 py-2 mb-3 fw-semibold">
+                            <i class="bi bi-cpu-fill me-1"></i> AI-Powered Emotion Intelligence
+                        </span>
+                        <h1 class="display-4 fw-bold lh-sm mb-4 text-white">
+                            Understand the <span class="gradient-text">Emotion</span> Behind Every Word
+                        </h1>
+                        <p class="lead text-muted-custom mb-4 lh-base">
+                            Discover the emotions expressed through text with intelligent AI-powered emotion identification. Simply enter your thoughts and let EmotionLens reveal the emotion behind them.
+                        </p>
+                        <div class="d-flex flex-wrap gap-3 pt-2">
+                            <a href="#analyzer" class="btn btn-primary-gradient btn-lg rounded-pill px-4 py-3 fw-semibold">
+                                <i class="bi bi-search-heart me-2"></i>Analyze Your Text
+                            </a>
+                            <a href="#emotions" class="btn btn-secondary-glass btn-lg rounded-pill px-4 py-3 fw-semibold">
+                                <i class="bi bi-grid me-2"></i>Explore Emotions
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- AI-Themed Illustration Card -->
+                    <div class="col-lg-5">
+                        <div class="glass-card p-4">
+                            <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom border-light border-opacity-10">
+                                <div class="d-flex align-items-center gap-2">
+                                    <span class="pill-accent rounded-circle d-inline-flex align-items-center justify-content-center p-2">
+                                        <i class="bi bi-soundwave fs-5"></i>
+                                    </span>
+                                    <div>
+                                        <div class="fw-bold small text-white">EmotionLens Engine</div>
+                                        <div class="text-dim-custom small">Real-time Text Analysis</div>
+                                    </div>
+                                </div>
+                                <span class="badge badge-safe rounded-pill px-3 py-2">
+                                    <i class="bi bi-check-circle-fill me-1"></i>Ready
+                                </span>
+                            </div>
+
+                            <div class="glass-subpanel p-3 mb-4">
+                                <div class="small text-dim-custom mb-1">
+                                    <i class="bi bi-chat-left-quote me-1"></i> Sample Input
+                                </div>
+                                <p class="mb-0 fw-medium text-light">
+                                    "I am thrilled about everything we accomplished together today!"
+                                </p>
+                            </div>
+
+                            <div class="small text-uppercase fw-semibold text-dim-custom mb-3">
+                                Emotion Spectrum
+                            </div>
+                            <div class="row g-2">
+                                <div class="col-4">
+                                    <div class="p-2 rounded-3 bg-warning bg-opacity-10 text-warning-emphasis border border-warning border-opacity-25 text-center fw-semibold small">
+                                        <i class="bi bi-emoji-laughing-fill d-block fs-5 mb-1"></i>Joy
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-2 rounded-3 bg-primary bg-opacity-10 text-primary-emphasis border border-primary border-opacity-25 text-center fw-semibold small">
+                                        <i class="bi bi-emoji-frown-fill d-block fs-5 mb-1"></i>Sad
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-2 rounded-3 bg-danger bg-opacity-10 text-danger-emphasis border border-danger border-opacity-25 text-center fw-semibold small">
+                                        <i class="bi bi-emoji-angry-fill d-block fs-5 mb-1"></i>Anger
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-2 rounded-3 bg-secondary bg-opacity-10 text-light border border-light border-opacity-10 text-center fw-semibold small">
+                                        <i class="bi bi-shield-exclamation d-block fs-5 mb-1"></i>Fear
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-2 rounded-3 bg-danger bg-opacity-10 text-danger-emphasis border border-danger border-opacity-25 text-center fw-semibold small">
+                                        <i class="bi bi-heart-fill d-block fs-5 mb-1"></i>Love
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="p-2 rounded-3 bg-info bg-opacity-10 text-info-emphasis border border-info border-opacity-25 text-center fw-semibold small">
+                                        <i class="bi bi-stars d-block fs-5 mb-1"></i>Surprise
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Emotion Prediction Section -->
+        <section id="analyzer" class="py-5">
+            <div class="container py-lg-4">
+                <div class="row justify-content-center">
+                    <div class="col-lg-9">
+                        <div class="text-center mb-5">
+                            <span class="badge rounded-pill pill-accent px-3 py-2 mb-3 fw-semibold">
+                                <i class="bi bi-lightning-charge-fill me-1"></i> Live Analyzer
+                            </span>
+                            <h2 class="display-6 fw-bold mb-3 text-white">
+                                Discover the <span class="gradient-text">Emotion</span>
+                            </h2>
+                            <p class="text-muted-custom fs-5 mb-0">
+                                Enter a sentence or paragraph below and let EmotionLens reveal the emotion behind your words.
+                            </p>
+                        </div>
+
+                        <!-- Input Card -->
+                        <div class="glass-card mb-4">
+                            <div class="card-body p-4 p-md-5">
+
+                                {% if error %}
+                                <div class="alert alert-danger-glass alert-dismissible fade show d-flex align-items-center gap-3 mb-4" role="alert">
+                                    <span class="alert-danger-icon rounded-3 d-inline-flex align-items-center justify-content-center p-2">
+                                        <i class="bi bi-exclamation-triangle-fill fs-5"></i>
+                                    </span>
+                                    <div>{{ error }}</div>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert" aria-label="Close"></button>
+                                </div>
+                                {% endif %}
+
+                                <div id="clientErrorAlert" class="alert alert-danger-glass d-none align-items-center gap-3 mb-4" role="alert">
+                                    <span class="alert-danger-icon rounded-3 d-inline-flex align-items-center justify-content-center p-2">
+                                        <i class="bi bi-exclamation-circle-fill fs-5"></i>
+                                    </span>
+                                    <div>Please enter a sentence or paragraph before analyzing.</div>
+                                </div>
+
+                                <form id="emotionForm" method="POST" action="{{ url_for('index') }}" novalidate>
+                                    <div class="mb-3">
+                                        <label for="textInput" class="form-label fw-semibold text-light mb-2">
+                                            <i class="bi bi-pencil-square me-1 text-info"></i> Your Text
+                                        </label>
+                                        <textarea
+                                            class="form-control form-control-lg form-control-glass"
+                                            id="textInput"
+                                            name="text"
+                                            rows="5"
+                                            placeholder="Write something here to discover its emotion..."
+                                            required>{{ submitted_text }}</textarea>
+                                    </div>
+
+                                    <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 pt-2">
+                                        <div class="text-dim-custom small fw-medium">
+                                            <i class="bi bi-type me-1"></i>
+                                            <span id="charCount">0 characters</span>
+                                        </div>
+                                        <div class="d-flex flex-wrap gap-2">
+                                            <button type="button" id="clearBtn" class="btn btn-secondary-glass rounded-pill px-4 fw-medium">
+                                                <i class="bi bi-eraser me-1"></i> Clear Text
+                                            </button>
+                                            <button type="submit" id="analyzeBtn" class="btn btn-primary-gradient rounded-pill px-4 fw-semibold">
+                                                <span id="btnDefaultContent">
+                                                    <i class="bi bi-stars me-1"></i> Analyze Emotion
+                                                </span>
+                                                <span id="btnLoadingContent" class="d-none">
+                                                    <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+                                                    Analyzing...
+                                                </span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Prediction Result Card -->
+                        {% if result %}
+                        <div id="resultCard" class="glass-card border-2 {{ result.card_border }}">
+                            <div class="card-body p-4 p-md-5">
+                                <div class="d-flex flex-column flex-md-row align-items-start align-items-md-center gap-4 mb-4">
+                                    <div class="rounded-4 d-inline-flex align-items-center justify-content-center p-4 shadow-sm {{ result.icon_bg }}">
+                                        <i class="bi {{ result.icon }} display-5"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <div class="text-uppercase small fw-bold mb-1 {{ result.text_class }}">
+                                            Your Detected Emotion
+                                        </div>
+                                        <div class="d-flex flex-wrap align-items-center gap-3 mb-2">
+                                            <h3 class="display-6 fw-bold mb-0 text-white">{{ result.name }}</h3>
+                                            <span class="badge rounded-pill px-3 py-2 {{ result.badge_class }}">
+                                                <i class="bi {{ result.icon }} me-1"></i> {{ result.name }}
+                                            </span>
+                                        </div>
+                                        <p class="mb-0 fs-5 text-muted-custom">
+                                            {{ result.description }}
+                                        </p>
+                                    </div>
+                                </div>
+
+                                <div class="glass-subpanel p-4">
+                                    <div class="small text-uppercase fw-semibold text-dim-custom mb-2">
+                                        <i class="bi bi-quote me-1"></i> Submitted Text
+                                    </div>
+                                    <p class="mb-0 fs-6 text-light lh-base">{{ submitted_text }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Emotion Categories Section -->
+        <section id="emotions" class="py-5 section-secondary">
+            <div class="container py-lg-4">
+                <div class="text-center mb-5">
+                    <span class="badge rounded-pill pill-accent px-3 py-2 mb-3 fw-semibold">
+                        <i class="bi bi-collection-fill me-1"></i> Emotion Guide
+                    </span>
+                    <h2 class="display-6 fw-bold mb-3 text-white">
+                        Explore the <span class="gradient-text">Six Emotions</span>
+                    </h2>
+                    <p class="text-muted-custom fs-5 mb-0">
+                        EmotionLens identifies six core emotional expressions in written text.
+                    </p>
+                </div>
+
+                <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+                    <!-- Joy -->
+                    <div class="col">
+                        <div class="glass-card glass-card-interactive h-100">
+                            <div class="card-body p-4">
+                                <div class="d-inline-flex align-items-center justify-content-center bg-warning text-dark rounded-3 p-3 mb-3 shadow-sm">
+                                    <i class="bi bi-emoji-laughing-fill fs-3"></i>
+                                </div>
+                                <h3 class="h4 fw-bold mb-2 text-white">Joy</h3>
+                                <p class="text-muted-custom mb-0">
+                                    Happiness, excitement, and positivity.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sad -->
+                    <div class="col">
+                        <div class="glass-card glass-card-interactive h-100">
+                            <div class="card-body p-4">
+                                <div class="d-inline-flex align-items-center justify-content-center bg-primary bg-gradient text-white rounded-3 p-3 mb-3 shadow-sm">
+                                    <i class="bi bi-emoji-frown-fill fs-3"></i>
+                                </div>
+                                <h3 class="h4 fw-bold mb-2 text-white">Sad</h3>
+                                <p class="text-muted-custom mb-0">
+                                    Sadness, disappointment, and sorrow.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Anger -->
+                    <div class="col">
+                        <div class="glass-card glass-card-interactive h-100">
+                            <div class="card-body p-4">
+                                <div class="d-inline-flex align-items-center justify-content-center bg-danger bg-gradient text-white rounded-3 p-3 mb-3 shadow-sm">
+                                    <i class="bi bi-emoji-angry-fill fs-3"></i>
+                                </div>
+                                <h3 class="h4 fw-bold mb-2 text-white">Anger</h3>
+                                <p class="text-muted-custom mb-0">
+                                    Frustration, irritation, and dissatisfaction.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Fear -->
+                    <div class="col">
+                        <div class="glass-card glass-card-interactive h-100">
+                            <div class="card-body p-4">
+                                <div class="d-inline-flex align-items-center justify-content-center bg-dark text-white border border-light border-opacity-25 rounded-3 p-3 mb-3 shadow-sm">
+                                    <i class="bi bi-shield-exclamation fs-3"></i>
+                                </div>
+                                <h3 class="h4 fw-bold mb-2 text-white">Fear</h3>
+                                <p class="text-muted-custom mb-0">
+                                    Worry, nervousness, and uncertainty.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Love -->
+                    <div class="col">
+                        <div class="glass-card glass-card-interactive h-100">
+                            <div class="card-body p-4">
+                                <div class="d-inline-flex align-items-center justify-content-center bg-danger bg-opacity-25 text-danger-emphasis border border-danger border-opacity-25 rounded-3 p-3 mb-3 shadow-sm">
+                                    <i class="bi bi-heart-fill fs-3"></i>
+                                </div>
+                                <h3 class="h4 fw-bold mb-2 text-white">Love</h3>
+                                <p class="text-muted-custom mb-0">
+                                    Affection, care, and emotional attachment.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Surprise -->
+                    <div class="col">
+                        <div class="glass-card glass-card-interactive h-100">
+                            <div class="card-body p-4">
+                                <div class="d-inline-flex align-items-center justify-content-center bg-info text-dark rounded-3 p-3 mb-3 shadow-sm">
+                                    <i class="bi bi-stars fs-3"></i>
+                                </div>
+                                <h3 class="h4 fw-bold mb-2 text-white">Surprise</h3>
+                                <p class="text-muted-custom mb-0">
+                                    Unexpected events and astonishment.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="py-5">
+            <div class="container py-lg-4">
+                <div class="row justify-content-center">
+                    <div class="col-lg-8">
+                        <div class="glass-card">
+                            <div class="card-body p-4 p-md-5 text-center">
+                                <span class="d-inline-flex align-items-center justify-content-center pill-accent rounded-circle p-3 mb-3">
+                                    <i class="bi bi-info-circle-fill fs-3"></i>
+                                </span>
+                                <h2 class="display-6 fw-bold mb-3 text-white">
+                                    About <span class="gradient-text">EmotionLens</span>
+                                </h2>
+                                <p class="lead text-muted-custom mb-0 lh-base">
+                                    EmotionLens is an AI-powered text emotion identification application designed to recognize emotional expressions in written language. It helps users explore the emotions conveyed through everyday sentences and text.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer-surface text-light py-5">
+            <div class="container">
+                <div class="pb-4 border-bottom border-light border-opacity-10">
+                    <a class="d-inline-flex align-items-center gap-2 text-decoration-none text-white fw-bold fs-4 mb-2" href="#home">
+                        <span class="d-inline-flex align-items-center justify-content-center brand-badge text-white rounded-3 p-2">
+                            <i class="bi bi-emoji-smile-fill fs-6"></i>
+                        </span>
+                        <span>EmotionLens</span>
+                    </a>
+                    <p class="text-muted-custom mb-0 small">
+                        Intelligent AI-powered emotion identification for everyday text and written expression.
+                    </p>
+                </div>
+                <div class="d-flex flex-column flex-sm-row justify-content-between align-items-center gap-2 pt-4 small text-dim-custom">
+                    <div>
+                        <i class="bi bi-cpu me-1"></i> Powered by Machine Learning
+                    </div>
+                    <div>
+                        &copy; 2026 EmotionLens. All rights reserved.
+                    </div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script>
+        (function () {
+            const textInput = document.getElementById("textInput");
+            const charCount = document.getElementById("charCount");
+            const clearBtn = document.getElementById("clearBtn");
+            const emotionForm = document.getElementById("emotionForm");
+            const analyzeBtn = document.getElementById("analyzeBtn");
+            const btnDefaultContent = document.getElementById("btnDefaultContent");
+            const btnLoadingContent = document.getElementById("btnLoadingContent");
+            const clientErrorAlert = document.getElementById("clientErrorAlert");
+
+            function updateCharCount() {
+                const length = textInput.value.length;
+                charCount.textContent = length === 1 ? "1 character" : `${length} characters`;
+            }
+
+            updateCharCount();
+
+            textInput.addEventListener("input", function () {
+                updateCharCount();
+                if (textInput.value.trim().length > 0) {
+                    clientErrorAlert.classList.add("d-none");
+                    clientErrorAlert.classList.remove("d-flex");
+                }
+            });
+
+            clearBtn.addEventListener("click", function () {
+                textInput.value = "";
+                updateCharCount();
+                clientErrorAlert.classList.add("d-none");
+                clientErrorAlert.classList.remove("d-flex");
+                textInput.focus();
+            });
+
+            emotionForm.addEventListener("submit", function (event) {
+                if (!textInput.value || textInput.value.trim().length === 0) {
+                    event.preventDefault();
+                    clientErrorAlert.classList.remove("d-none");
+                    clientErrorAlert.classList.add("d-flex");
+                    textInput.focus();
+                    return;
+                }
+
+                analyzeBtn.disabled = true;
+                btnDefaultContent.classList.add("d-none");
+                btnLoadingContent.classList.remove("d-none");
+            });
+
+            // Smooth scroll for navigation and CTA anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(function (anchor) {
+                anchor.addEventListener("click", function (event) {
+                    const targetId = anchor.getAttribute("href");
+                    if (targetId && targetId.length > 1) {
+                        const targetEl = document.querySelector(targetId);
+                        if (targetEl) {
+                            event.preventDefault();
+                            targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+                            const navCollapse = document.getElementById("navbarNav");
+                            if (navCollapse && navCollapse.classList.contains("show")) {
+                                bootstrap.Collapse.getOrCreateInstance(navCollapse).hide();
+                            }
+                        }
+                    }
+                });
+            });
+        })();
+    </script>
+    {% if scroll_to_analyzer %}
+    <script>
+        window.addEventListener("DOMContentLoaded", function () {
+            const target = document.getElementById("resultCard") || document.getElementById("analyzer");
+            if (target) {
+                target.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+        });
+    </script>
+    {% endif %}
+</body>
+</html>
