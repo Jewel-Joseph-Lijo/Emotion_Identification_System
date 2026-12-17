@@ -6,8 +6,7 @@
 
 ## Live Demo
 
-> **Live Demo:** `[Coming Soon — Add your deployed URL here]`  
-> *(Example: `https://emotionlens.onrender.com`)*
+> **Live Demo:** `[Coming Soon — Add your deployed URL here]`
 
 ---
 
