@@ -6,7 +6,7 @@
 
 ## Live Demo
 
-> **Live Demo:** `[Coming Soon — Add your deployed URL here]`
+> **Live Demo:** https://emotionlens-f431.onrender.com
 
 ---
 
